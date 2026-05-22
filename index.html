@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcolo Ore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --border: #E2E0D8;
+    --border-strong: #C8C6BC;
+    --text: #1A1916;
+    --text-muted: #6B6960;
+    --text-faint: #9E9C95;
+    --accent: #2D5BE3;
+    --accent-bg: #EEF2FD;
+    --warning-bg: #FEF6E4;
+    --warning-text: #7A5100;
+    --danger: #C0392B;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110;
+      --surface: #1C1C1A;
+      --border: #2E2D2A;
+      --border-strong: #3E3D38;
+      --text: #EEECEA;
+      --text-muted: #9E9C95;
+      --text-faint: #5E5D58;
+      --accent: #6B8EF5;
+      --accent-bg: #1A2240;
+      --warning-bg: #251C08;
+      --warning-text: #F0B94A;
+      --danger: #E55A4E;
+    }
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    font-size: 15px;
+  }
+
+  .app {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 2rem;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+
+  header p {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 10px;
+  }
+
+  .slots { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+
+  .slot {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    transition: border-color 0.15s;
+  }
+  .slot:hover { border-color: var(--border-strong); }
+
+  .slot-icon {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .type-select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239E9C95'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 24px;
+  }
+
+  .time-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  input[type="time"] {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    padding: 5px 8px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    width: 105px;
+    transition: border-color 0.15s;
+  }
+  input[type="time"]:focus { outline: none; border-color: var(--accent); }
+
+  .arrow {
+    color: var(--text-faint);
+    font-size: 14px;
+    user-select: none;
+  }
+
+  .pausa-tag {
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    padding: 2px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .duration-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-faint);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--text-faint);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: color 0.15s, background 0.15s;
+    flex-shrink: 0;
+  }
+  .remove-btn:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+
+  .add-btn {
+    width: 100%;
+    background: none;
+    border: 0.5px dashed var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 9px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    margin-bottom: 2rem;
+  }
+  .add-btn:hover { background: var(--surface); border-color: var(--accent); color: var(--accent); }
+
+  hr { border: none; border-top: 0.5px solid var(--border); margin: 0 0 1.5rem; }
+
+  .results {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 440px) {
+    .results { grid-template-columns: 1fr 1fr; }
+  }
+
+  .metric {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+  }
+  .metric.accent { background: var(--accent-bg); border-color: transparent; }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+
+  .metric-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .metric.accent .metric-value { color: var(--accent); }
+
+  .slot[data-type="pausa"] { opacity: 0.7; }
+
+  footer {
+    margin-top: 2.5rem;
+    font-size: 12px;
+    color: var(--text-faint);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Calcolo ore</h1>
+    <p>Aggiungi le fasce orarie e calcola automaticamente le ore lavorate.</p>
+  </header>
+
+  <p class="section-label">Fasce orarie</p>
+  <div class="slots" id="slots-list"></div>
+  <button class="add-btn" onclick="addSlot()">+ Aggiungi fascia</button>
+
+  <hr>
+  <p class="section-label">Riepilogo</p>
+  <div class="results" id="results"></div>
+
+  <footer></footer>
+</div>
+
+<script>
+const ICONS = { lavoro: '💼', viaggio: '🚗', pausa: '☕' };
+
+let slots = [
+  { id: 1, type: 'viaggio', from: '08:30', to: '09:00' },
+  { id: 2, type: 'lavoro',  from: '09:00', to: '12:30' },
+  { id: 3, type: 'pausa',   from: '12:30', to: '14:00' },
+  { id: 4, type: 'lavoro',  from: '14:00', to: '15:30' },
+  { id: 5, type: 'viaggio', from: '15:30', to: '16:00' },
+];
+let nextId = 6;
+
+function toMinutes(t) {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function toHHMM(mins) {
+  if (mins <= 0) return '0h 00m';
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${h}h ${String(m).padStart(2, '0')}m`;
+}
+
+function slotDuration(s) {
+  return Math.max(0, toMinutes(s.to) - toMinutes(s.from));
+}
+
+function render() {
+  const list = document.getElementById('slots-list');
+  list.innerHTML = '';
+
+  slots.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'slot';
+    div.dataset.type = s.type;
+
+    const dur = slotDuration(s);
+
+    div.innerHTML = `
+      <span class="slot-icon">${ICONS[s.type]}</span>
+      <select class="type-select" onchange="updateSlot(${s.id},'type',this.value)">
+        <option value="lavoro" ${s.type==='lavoro'?'selected':''}>Lavoro</option>
+        <option value="viaggio" ${s.type==='viaggio'?'selected':''}>Viaggio</option>
+        <option value="pausa" ${s.type==='pausa'?'selected':''}>Pausa</option>
+      </select>
+      <div class="time-group">
+        <input type="time" value="${s.from}" onchange="updateSlot(${s.id},'from',this.value)">
+        <span class="arrow">→</span>
+        <input type="time" value="${s.to}" onchange="updateSlot(${s.id},'to',this.value)">
+      </div>
+      ${s.type === 'pausa' ? '<span class="pausa-tag">non conteggiata</span>' : `<span class="duration-tag">${toHHMM(dur)}</span>`}
+      <button class="remove-btn" onclick="removeSlot(${s.id})" title="Rimuovi">×</button>
+    `;
+    list.appendChild(div);
+  });
+
+  calcResults();
+}
+
+function updateSlot(id, key, val) {
+  slots = slots.map(s => s.id === id ? { ...s, [key]: val } : s);
+  render();
+}
+
+function removeSlot(id) {
+  slots = slots.filter(s => s.id !== id);
+  render();
+}
+
+function addSlot() {
+  const last = slots[slots.length - 1];
+  const from = last ? last.to : '09:00';
+  const [h, m] = from.split(':').map(Number);
+  const toMins = h * 60 + m + 60;
+  const toH = Math.floor(toMins / 60) % 24;
+  const toM = toMins % 60;
+  const to = `${String(toH).padStart(2,'0')}:${String(toM).padStart(2,'0')}`;
+  slots.push({ id: nextId++, type: 'lavoro', from, to });
+  render();
+}
+
+function calcResults() {
+  let lavoro = 0, viaggio = 0;
+  slots.forEach(s => {
+    const d = slotDuration(s);
+    if (s.type === 'lavoro') lavoro += d;
+    else if (s.type === 'viaggio') viaggio += d;
+  });
+  const totale = lavoro + viaggio;
+
+  document.getElementById('results').innerHTML = `
+    <div class="metric accent">
+      <div class="metric-label">💼 Lavoro</div>
+      <div class="metric-value">${toHHMM(lavoro)}</div>
+    </div>
+    <div class="metric accent">
+      <div class="metric-label">🚗 Viaggio</div>
+      <div class="metric-value">${toHHMM(viaggio)}</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">⏱ Totale</div>
+      <div class="metric-value">${toHHMM(totale)}</div>
+    </div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
